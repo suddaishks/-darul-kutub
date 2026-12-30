@@ -1,0 +1,6 @@
+{
+  "name": "دارالکتب — وفاق المدارس ڈیجیٹل کتب خانہ",
+  "description": "وفاق المدارس العربیہ کے طلبہ کے لیے ابتدائیہ سے دورہ حدیث تک تمام درجات کی درسی کتب، قرآن مجید، اور پی ڈی ایف مطالعہ گاہ۔",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
