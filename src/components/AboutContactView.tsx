@@ -7,7 +7,6 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  Send,
 } from 'lucide-react';
 import { FOUNDER_IMAGE } from '../data/curriculum';
 import type { ContactInquiry, FounderProfile } from '../types';
@@ -24,6 +23,23 @@ function toWhatsAppHref(raw: string): string {
   return `https://wa.me/${digits}`;
 }
 
+function buildWhatsAppMessageHref(
+  rawPhone: string,
+  payload: { name: string; contact: string; topic: string; message: string },
+): string {
+  const base = toWhatsAppHref(rawPhone || '03182187575');
+  const lines = [
+    'السلام علیکم! دارالکتب ویب سائٹ سے پیغام:',
+    '',
+    `نام: ${payload.name}`,
+    `رابطہ نمبر / ای میل: ${payload.contact}`,
+    `موضوع: ${payload.topic}`,
+    `پیغام:`,
+    payload.message,
+  ];
+  return `${base}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 function toInstagramHref(handle: string): string {
   const cleaned = handle.replace(/^@/, '').trim();
   return `https://instagram.com/${cleaned}`;
@@ -38,24 +54,47 @@ export function AboutContactView({
   const [contact, setContact] = useState('');
   const [topic, setTopic] = useState('کتاب کی درخواست');
   const [message, setMessage] = useState('');
-  const [sentNotice, setSentNotice] = useState(false);
+  const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState<string | null>(null);
+
+  const whatsappNumber = profile.phone?.trim() || '0318-2187575';
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !message.trim()) return;
+
+    const cleanName = name.trim();
+    const cleanContact = contact.trim() || 'درج نہیں';
+    const cleanMessage = message.trim();
+
     onAddInquiry({
       id: `inq-${Date.now()}`,
-      name: name.trim(),
-      contact: contact.trim() || 'درج نہیں',
+      name: cleanName,
+      contact: cleanContact,
       topic,
-      message: message.trim(),
+      message: cleanMessage,
       createdAt: Date.now(),
     });
+
+    const waUrl = buildWhatsAppMessageHref(whatsappNumber, {
+      name: cleanName,
+      contact: cleanContact,
+      topic,
+      message: cleanMessage,
+    });
+
+    setLastWhatsAppUrl(waUrl);
+
+    const anchor = document.createElement('a');
+    anchor.href = waUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+
     setName('');
     setContact('');
     setMessage('');
-    setSentNotice(true);
-    setTimeout(() => setSentNotice(false), 4500);
   };
 
   return (
@@ -190,7 +229,7 @@ export function AboutContactView({
             ہم سے رابطہ کریں
           </h2>
           <p className="text-sm text-[#5F574E] dark:text-[#B8AEA2]">
-            کسی درسی کتاب کی درخواست، تجویز یا تعاون کے لیے اپنا پیغام بھیجیں۔
+            فارم پُر کر کے بھیجیں — آپ کا پیغام براہِ راست واٹس ایپ ({whatsappNumber}) پر تیار ہو کر کھل جائے گا۔
           </p>
         </div>
 
@@ -198,9 +237,18 @@ export function AboutContactView({
           onSubmit={handleContactSubmit}
           className="rounded-2xl border border-[#E3DBD0] dark:border-[#2E2924] bg-white dark:bg-[#1C1916] p-6 sm:p-8 space-y-4"
         >
-          {sentNotice && (
-            <div className="rounded-lg bg-[#14532D]/10 text-[#14532D] dark:text-[#86EFAC] px-4 py-3 text-sm text-center">
-              آپ کا پیغام محفوظ کر لیا گیا ہے۔ جزاک اللہ خیراً!
+          {lastWhatsAppUrl && (
+            <div className="rounded-lg bg-[#14532D]/10 text-[#14532D] dark:text-[#86EFAC] px-4 py-3 text-sm text-center space-y-2">
+              <p>آپ کا پیغام واٹس ایپ کے لیے تیار ہے! جزاک اللہ خیراً۔</p>
+              <a
+                href={lastWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#14532D] text-white text-xs font-medium hover:bg-[#104224] transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                اگر واٹس ایپ نہ کھلا ہو تو یہاں کلک کریں
+              </a>
             </div>
           )}
 
@@ -257,8 +305,8 @@ export function AboutContactView({
               type="submit"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#14532D] text-white text-sm font-medium hover:bg-[#104224] transition-colors"
             >
-              <Send className="w-4 h-4" />
-              پیغام بھیجیں
+              <MessageCircle className="w-4 h-4" />
+              واٹس ایپ پر پیغام بھیجیں
             </button>
 
             {profile.email && (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, CheckCircle2, Clock } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Lock } from 'lucide-react';
 import { DARJAAT } from '../data/curriculum';
 import type { BookItem, ReadingProgress } from '../types';
 
@@ -13,6 +13,7 @@ const SPINE_STYLES: Record<BookItem['coverTone'], string> = {
 interface BookCardProps {
   book: BookItem;
   progress?: ReadingProgress;
+  subscriptionEnabled?: boolean;
   onOpen: (book: BookItem) => void;
   showDarjaLabel?: boolean;
 }
@@ -20,10 +21,12 @@ interface BookCardProps {
 export function BookCard({
   book,
   progress,
+  subscriptionEnabled = false,
   onOpen,
   showDarjaLabel = false,
 }: BookCardProps) {
   const hasPdf = book.sourceType !== 'none';
+  const isLocked = subscriptionEnabled && book.accessTier === 'subscription';
   const darja = DARJAAT.find((d) => d.id === book.darjaId);
   const darjaLabel = darja ? darja.title : 'مفید کتب';
   const pct =
@@ -136,20 +139,27 @@ export function BookCard({
         </div>
       </button>
 
-      {/* Clean Footer */}
+      {/* Clean Footer: Direct In-App Read Only (No Download) */}
       <div className="px-4 py-3 border-t border-[#EFE8DC] dark:border-[#28231E] flex items-center justify-between">
         <button
           onClick={() => onOpen(book)}
           className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-            hasPdf
-              ? 'text-[#123A25] dark:text-[#86EFAC] hover:text-[#8C6239]'
-              : 'text-[#8C6239] dark:text-[#D4B087]'
+            isLocked
+              ? 'text-[#8C6239] dark:text-[#C8A45D]'
+              : hasPdf
+                ? 'text-[#123A25] dark:text-[#86EFAC] hover:text-[#8C6239]'
+                : 'text-[#8C6239] dark:text-[#D4B087]'
           }`}
         >
-          {hasPdf ? (
+          {isLocked ? (
+            <>
+              <Lock className="w-3.5 h-3.5" />
+              سبسکرپشن
+            </>
+          ) : hasPdf ? (
             <>
               <BookOpen className="w-3.5 h-3.5" />
-              {progress && progress.lastPage > 1 ? 'مطالعہ جاری رکھیں' : 'مطالعہ کریں'}
+              {progress && progress.lastPage > 1 ? 'مطالعہ جاری رکھیں' : 'یہیں پڑھیں'}
             </>
           ) : (
             <>
@@ -158,7 +168,9 @@ export function BookCard({
             </>
           )}
         </button>
-        <span className="w-1.5 h-1.5 rotate-45 bg-[#C8A45D]/50" aria-hidden="true" />
+        <span className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">
+          {isLocked ? 'ممبرز' : 'مفت'}
+        </span>
       </div>
     </article>
   );

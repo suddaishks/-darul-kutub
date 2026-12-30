@@ -14,7 +14,13 @@ import {
 } from 'lucide-react';
 import { DARJAAT } from '../data/curriculum';
 import { formatFileSize } from '../lib/storage';
-import type { BookItem, ContactInquiry, DarjaId, FounderProfile } from '../types';
+import type {
+  BookItem,
+  ContactInquiry,
+  DarjaId,
+  FounderProfile,
+  SubscriptionSettings,
+} from '../types';
 
 interface AdminPortalViewProps {
   books: BookItem[];
@@ -32,6 +38,8 @@ interface AdminPortalViewProps {
   onQuickUploadPdf: (bookId: string, file: File) => Promise<void>;
   onDeleteBook: (book: BookItem) => void;
   onSaveProfile: (next: FounderProfile) => void;
+  subscription: SubscriptionSettings;
+  onSaveSubscription: (next: SubscriptionSettings) => void;
   onDeleteInquiry: (id: string) => void;
   onExportCatalog: () => void;
   onImportCatalog: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -55,6 +63,8 @@ export function AdminPortalView({
   onQuickUploadPdf,
   onDeleteBook,
   onSaveProfile,
+  subscription,
+  onSaveSubscription,
   onDeleteInquiry,
   onExportCatalog,
   onImportCatalog,
@@ -68,6 +78,8 @@ export function AdminPortalView({
 
   const [profileDraft, setProfileDraft] = useState<FounderProfile>(profile);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [subDraft, setSubDraft] = useState<SubscriptionSettings>(subscription);
+  const [subSaved, setSubSaved] = useState(false);
   const [newPin, setNewPin] = useState('');
   const [pinSaved, setPinSaved] = useState(false);
 
@@ -228,6 +240,7 @@ export function AdminPortalView({
           <button
             onClick={() => {
               setProfileDraft(profile);
+              setSubDraft(subscription);
               setTab('settings');
             }}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-md transition-colors whitespace-nowrap ${
@@ -325,7 +338,16 @@ export function AdminPortalView({
                         )}
                       </div>
                       <p className="text-xs text-[#5F574E] dark:text-[#A3998E]">
-                        {book.author} · {book.subject} · {book.kind}
+                        {book.author} · {book.subject} · {book.kind} ·{' '}
+                        <span
+                          className={
+                            book.accessTier === 'subscription'
+                              ? 'text-[#8C6239] dark:text-[#D4B087] font-medium'
+                              : 'text-[#14532D] dark:text-[#86EFAC]'
+                          }
+                        >
+                          {book.accessTier === 'subscription' ? 'سبسکرپشن' : 'مفت'}
+                        </span>
                       </p>
                     </div>
 
@@ -558,6 +580,76 @@ export function AdminPortalView({
           </form>
 
           <div className="lg:col-span-5 space-y-6">
+            {/* Future Subscription Settings */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onSaveSubscription({
+                  enabled: subDraft.enabled,
+                  monthlyPricePkr: subDraft.monthlyPricePkr.trim(),
+                  contactNote: subDraft.contactNote.trim(),
+                });
+                setSubSaved(true);
+                setTimeout(() => setSubSaved(false), 3000);
+              }}
+              className="rounded-2xl border border-[#E3DBD0] dark:border-[#2E2924] bg-white dark:bg-[#1C1916] p-6 space-y-4"
+            >
+              <div className="space-y-1">
+                <h2 className="font-heading-clear text-lg">سبسکرپشن سیٹنگز (مستقبل کے لیے)</h2>
+                <p className="text-xs text-[#5F574E] dark:text-[#B8AEA2] leading-relaxed">
+                  ابھی یہ آپشن بند ہے۔ جب مستقبل میں ادائیگی کا نظام لگانا ہو تو یہاں سے فعال کر کے «سبسکرپشن» نشان زدہ کتابوں پر لاگو کیا جا سکتا ہے۔
+                </p>
+              </div>
+
+              <label className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-[#FBF9F5] dark:bg-[#141210] cursor-pointer">
+                <span className="text-xs font-medium">
+                  {subDraft.enabled
+                    ? 'سبسکرپشن موڈ فعال ہے'
+                    : 'سبسکرپشن بند (تمام کتب مفت ہیں)'}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={subDraft.enabled}
+                  onChange={(e) => setSubDraft({ ...subDraft, enabled: e.target.checked })}
+                  className="w-4 h-4 accent-[#14532D] shrink-0"
+                />
+              </label>
+
+              <div>
+                <label className="block text-xs mb-1">ماہانہ فیس (اختیاری — بعد کے لیے)</label>
+                <input
+                  value={subDraft.monthlyPricePkr}
+                  onChange={(e) => setSubDraft({ ...subDraft, monthlyPricePkr: e.target.value })}
+                  placeholder="مثال: ماہانہ 200 روپے"
+                  className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs mb-1">رسائی کے لیے رابطہ پیغام</label>
+                <textarea
+                  rows={2}
+                  value={subDraft.contactNote}
+                  onChange={(e) => setSubDraft({ ...subDraft, contactNote: e.target.value })}
+                  placeholder="رسائی کے لیے واٹس ایپ پر رابطہ کریں۔"
+                  className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm leading-relaxed"
+                />
+              </div>
+
+              {subSaved && (
+                <p className="text-xs text-[#14532D] dark:text-[#86EFAC]">
+                  سبسکرپشن سیٹنگز محفوظ ہو گئیں۔
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-[#14532D] text-white text-xs font-medium hover:bg-[#104224]"
+              >
+                سیٹنگز محفوظ کریں
+              </button>
+            </form>
+
             {/* PIN Change */}
             <form
               onSubmit={(e) => {

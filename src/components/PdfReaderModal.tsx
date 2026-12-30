@@ -7,9 +7,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Download,
   FileText,
   Link2,
+  Lock,
   NotebookPen,
   Upload,
   X,
@@ -17,7 +17,7 @@ import {
   ZoomOut,
   RotateCcw,
 } from 'lucide-react';
-import type { BookItem, ReadingProgress } from '../types';
+import type { BookItem, ReadingProgress, SubscriptionSettings } from '../types';
 import { formatFileSize, getPdfBlob } from '../lib/storage';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -28,6 +28,7 @@ interface PdfReaderModalProps {
   book: BookItem;
   progress: ReadingProgress | undefined;
   isAdmin?: boolean;
+  subscription?: SubscriptionSettings;
   onClose: () => void;
   onUpdateProgress: (bookId: string, patch: Partial<ReadingProgress>) => void;
   onAttachFile: (bookId: string, file: File) => Promise<void>;
@@ -38,6 +39,7 @@ export function PdfReaderModal({
   book,
   progress,
   isAdmin = false,
+  subscription,
   onClose,
   onUpdateProgress,
   onAttachFile,
@@ -56,12 +58,16 @@ export function PdfReaderModal({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [useIframeFallback, setUseIframeFallback] = useState(false);
-  const [blobDownloadUrl, setBlobDownloadUrl] = useState<string | null>(null);
 
   const [showNotes, setShowNotes] = useState(false);
   const [notesDraft, setNotesDraft] = useState(progress?.notes || '');
   const [urlDraft, setUrlDraft] = useState(book.pdfUrl || '');
   const [attaching, setAttaching] = useState(false);
+
+  const isLockedForSubscription =
+    !isAdmin &&
+    Boolean(subscription?.enabled) &&
+    book.accessTier === 'subscription';
 
   const bookmarks = progress?.bookmarks ?? [];
   const isCurrentBookmarked = bookmarks.includes(pageNum);
@@ -78,7 +84,6 @@ export function PdfReaderModal({
   // Load PDF document from IndexedDB or URL
   useEffect(() => {
     let cancelled = false;
-    let createdObjectUrl: string | null = null;
     let loadingTask: pdfjsLib.PDFDocumentLoadingTask | null = null;
 
     async function load() {
@@ -86,7 +91,7 @@ export function PdfReaderModal({
       setErrorMsg(null);
       setUseIframeFallback(false);
 
-      if (book.sourceType === 'none') {
+      if (book.sourceType === 'none' || isLockedForSubscription) {
         setLoading(false);
         return;
       }
@@ -104,13 +109,10 @@ export function PdfReaderModal({
             }
             return;
           }
-          createdObjectUrl = URL.createObjectURL(blob);
-          setBlobDownloadUrl(createdObjectUrl);
           const buffer = await blob.arrayBuffer();
           sourceData = { data: buffer };
         } else if (book.sourceType === 'url' && book.pdfUrl) {
           sourceData = { url: book.pdfUrl };
-          setBlobDownloadUrl(book.pdfUrl);
         } else {
           setLoading(false);
           return;
@@ -156,12 +158,9 @@ export function PdfReaderModal({
       if (loadingTask) {
         void loadingTask.destroy();
       }
-      if (createdObjectUrl) {
-        URL.revokeObjectURL(createdObjectUrl);
-      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book.id, book.sourceType, book.pdfUrl, book.uploadedAt]);
+  }, [book.id, book.sourceType, book.pdfUrl, book.uploadedAt, isLockedForSubscription]);
 
   // Render active page onto canvas
   useEffect(() => {
@@ -397,28 +396,42 @@ export function PdfReaderModal({
             <NotebookPen className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">نوٹس</span>
           </button>
-
-          {blobDownloadUrl && (
-            <a
-              href={blobDownloadUrl}
-              download={book.fileName || `${book.title}.pdf`}
-              target={book.sourceType === 'url' ? '_blank' : undefined}
-              rel="noreferrer"
-              className="p-2 rounded-lg border border-black/15 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
-              aria-label="ڈاؤن لوڈ"
-              title="ڈاؤن لوڈ / الگ ٹیب"
-            >
-              <Download className="w-4 h-4" />
-            </a>
-          )}
         </div>
       </header>
 
       {/* Main Content Area */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        {/* Reading Viewport */}
-        <div className={`flex-1 overflow-auto p-4 sm:p-8 flex flex-col items-center ${bgByTone}`}>
-          {book.sourceType === 'none' ? (
+        {/* Reading Viewport (In-app read only, context-menu disabled) */}
+        <div
+          onContextMenu={(e) => e.preventDefault()}
+          className={`flex-1 overflow-auto p-4 sm:p-8 flex flex-col items-center select-none ${bgByTone}`}
+        >
+          {isLockedForSubscription ? (
+            <div className="w-full max-w-md my-auto rounded-2xl border border-[#C8A45D]/40 bg-[#FBF9F5] dark:bg-[#1C1916] p-8 text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-[#C8A45D]/15 text-[#8C6239] dark:text-[#C8A45D] mx-auto flex items-center justify-center">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-heading-clear text-xl text-[#1C1917] dark:text-[#FAF4E8]">
+                  یہ کتاب سبسکرپشن میں شامل ہے
+                </h3>
+                {subscription?.monthlyPricePkr && (
+                  <p className="text-sm font-semibold text-[#123A25] dark:text-[#86EFAC]">
+                    {subscription.monthlyPricePkr}
+                  </p>
+                )}
+                <p className="text-sm text-[#5F574E] dark:text-[#B8AEA2] leading-relaxed">
+                  {subscription?.contactNote || 'رسائی حاصل کرنے کے لیے انتظامیہ سے رابطہ کریں۔'}
+                </p>
+              </div>
+              <button
+                onClick={onClose}
+                className="px-6 py-2.5 rounded-lg bg-[#123A25] text-white text-sm font-medium hover:bg-[#0E2F1E] transition-colors"
+              >
+                واپس جائیں
+              </button>
+            </div>
+          ) : book.sourceType === 'none' ? (
             isAdmin ? (
               <div className="w-full max-w-xl my-auto rounded-xl border border-[#E3DBD0] dark:border-[#2E2924] bg-[#FBF9F5] dark:bg-[#1C1916] p-6 sm:p-8 text-center">
                 <div className="w-12 h-12 rounded-full bg-[#14532D]/10 dark:bg-[#14532D]/30 text-[#14532D] dark:text-[#86EFAC] mx-auto flex items-center justify-center mb-4">
@@ -501,14 +514,12 @@ export function PdfReaderModal({
               <p className="text-sm opacity-75">کتاب کا مطالعہ گاہ کھولا جا رہا ہے...</p>
             </div>
           ) : useIframeFallback && book.pdfUrl ? (
-            <div className="w-full flex-1 flex flex-col gap-3 min-h-[70vh]">
-              <p className="text-xs opacity-75 text-center">
-                یہ بیرونی لنک براہِ راست کینوس میں کھولنے کی اجازت نہیں دیتا، اس لیے اسے متبادل ریڈر میں دکھایا جا رہا ہے۔
-              </p>
+            <div className="w-full flex-1 flex flex-col gap-2 min-h-[70vh]">
               <iframe
-                src={book.pdfUrl}
+                src={`${book.pdfUrl.split('#')[0]}#toolbar=0&navpanes=0&scrollbar=1`}
                 title={book.title}
-                className="w-full flex-1 rounded-lg border border-black/10 bg-white min-h-[65vh]"
+                sandbox="allow-scripts allow-same-origin"
+                className="w-full flex-1 rounded-lg border border-black/10 bg-white min-h-[70vh]"
               />
             </div>
           ) : errorMsg ? (

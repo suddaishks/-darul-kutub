@@ -211,3 +211,33 @@ export function saveAdminPin(pin: string): void {
   }
 }
 
+const SUBSCRIPTION_KEY = 'darulkutub_subscription_v1';
+
+export const DEFAULT_SUBSCRIPTION: {
+  enabled: boolean;
+  monthlyPricePkr: string;
+  contactNote: string;
+} = {
+  enabled: false,
+  monthlyPricePkr: '',
+  contactNote: 'رسائی کے لیے واٹس ایپ پر رابطہ کریں۔',
+};
+
+export function loadSubscriptionSettings() {
+  try {
+    const raw = localStorage.getItem(SUBSCRIPTION_KEY);
+    if (!raw) return DEFAULT_SUBSCRIPTION;
+    return { ...DEFAULT_SUBSCRIPTION, ...(JSON.parse(raw) as Partial<typeof DEFAULT_SUBSCRIPTION>) };
+  } catch {
+    return DEFAULT_SUBSCRIPTION;
+  }
+}
+
+export function saveSubscriptionSettings(settings: typeof DEFAULT_SUBSCRIPTION): void {
+  try {
+    localStorage.setItem(SUBSCRIPTION_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore
+  }
+}
+

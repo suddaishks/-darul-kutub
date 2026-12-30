@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { FileCheck2, Link2, Upload, X } from 'lucide-react';
 import { DARJAAT, MUFEED_SUBJECTS } from '../data/curriculum';
 import { formatFileSize } from '../lib/storage';
-import type { BookItem, BookKind, DarjaId } from '../types';
+import type { AccessTier, BookItem, BookKind, DarjaId } from '../types';
 
 const KINDS: BookKind[] = ['متن', 'شرح', 'حاشیہ', 'لغت', 'گزشتہ پرچہ', 'مفید کتاب', 'فتویٰ'];
 const TONES: Array<{ id: BookItem['coverTone']; label: string; color: string }> = [
@@ -37,6 +37,7 @@ export function UploadBookModal({
   const [coverTone, setCoverTone] = useState<BookItem['coverTone']>(
     editingBook?.coverTone ?? 'forest',
   );
+  const [accessTier, setAccessTier] = useState<AccessTier>(editingBook?.accessTier ?? 'free');
 
   const [mode, setMode] = useState<'file' | 'url'>(
     editingBook?.sourceType === 'url' ? 'url' : 'file',
@@ -100,6 +101,7 @@ export function UploadBookModal({
         fileSize,
         uploadedAt,
         coverTone,
+        accessTier,
         isCustom: editingBook ? editingBook.isCustom : true,
       };
 
@@ -355,6 +357,37 @@ export function UploadBookModal({
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium mb-2">رسائی کی قسم (فی الحال تمام کتب مفت ہیں)</label>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAccessTier('free')}
+                  className={`px-3.5 py-2 rounded-lg border text-xs transition-colors ${
+                    accessTier === 'free'
+                      ? 'border-[#14532D] bg-[#14532D]/10 text-[#14532D] dark:text-[#86EFAC] font-medium'
+                      : 'border-[#E3DBD0] dark:border-[#2E2924] text-[#5F574E] dark:text-[#B8AEA2]'
+                  }`}
+                >
+                  مفت (سب طلبہ کے لیے)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccessTier('subscription')}
+                  className={`px-3.5 py-2 rounded-lg border text-xs transition-colors ${
+                    accessTier === 'subscription'
+                      ? 'border-[#8C6239] bg-[#8C6239]/10 text-[#8C6239] dark:text-[#D4B087] font-medium'
+                      : 'border-[#E3DBD0] dark:border-[#2E2924] text-[#5F574E] dark:text-[#B8AEA2]'
+                  }`}
+                >
+                  سبسکرپشن (بعد کے لیے)
+                </button>
+              </div>
+              <p className="text-[11px] text-[#5F574E] dark:text-[#A3998E] mt-1.5">
+                جب تک انتظامی سیٹنگز میں سبسکرپشن بند ہے، تمام کتب ہر طالب علم کے لیے مفت کھلی رہیں گی۔
+              </p>
             </div>
           </div>
 

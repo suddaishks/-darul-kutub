@@ -28,6 +28,7 @@ import {
   loadLastBookId,
   loadProgressMap,
   loadQuranBookmark,
+  loadSubscriptionSettings,
   loadTheme,
   saveAdminPin,
   saveBooks,
@@ -37,6 +38,7 @@ import {
   savePdfBlob,
   saveProgressMap,
   saveQuranBookmark,
+  saveSubscriptionSettings,
   saveTheme,
 } from './lib/storage';
 import type {
@@ -47,6 +49,7 @@ import type {
   FounderProfile,
   QuranBookmark,
   ReadingProgress,
+  SubscriptionSettings,
 } from './types';
 import { BookCard } from './components/BookCard';
 import { PdfReaderModal } from './components/PdfReaderModal';
@@ -78,6 +81,9 @@ export default function App() {
     loadFounderProfile(),
   );
   const [inquiries, setInquiries] = useState<ContactInquiry[]>(() => loadInquiries());
+  const [subscription, setSubscription] = useState<SubscriptionSettings>(() =>
+    loadSubscriptionSettings(),
+  );
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
 
   const [adminPin, setAdminPin] = useState<string>(() => loadAdminPin());
@@ -248,7 +254,7 @@ export default function App() {
   };
 
   const handleExportCatalog = () => {
-    const payload = JSON.stringify({ books, founderProfile }, null, 2);
+    const payload = JSON.stringify({ books, founderProfile, subscription }, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -268,6 +274,7 @@ export default function App() {
       const parsed = JSON.parse(text) as {
         books?: BookItem[];
         founderProfile?: FounderProfile;
+        subscription?: SubscriptionSettings;
       };
       if (Array.isArray(parsed.books)) {
         updateBooks(parsed.books);
@@ -275,6 +282,10 @@ export default function App() {
       if (parsed.founderProfile) {
         setFounderProfile(parsed.founderProfile);
         saveFounderProfile(parsed.founderProfile);
+      }
+      if (parsed.subscription) {
+        setSubscription(parsed.subscription);
+        saveSubscriptionSettings(parsed.subscription);
       }
       showToast('بیک اپ کامیابی سے بحال ہو گیا۔');
     } catch {
@@ -708,6 +719,7 @@ export default function App() {
                     key={book.id}
                     book={book}
                     progress={progressMap[book.id]}
+                    subscriptionEnabled={subscription.enabled}
                     onOpen={openBook}
                   />
                 ))}
@@ -784,6 +796,7 @@ export default function App() {
                   key={book.id}
                   book={book}
                   progress={progressMap[book.id]}
+                  subscriptionEnabled={subscription.enabled}
                   onOpen={openBook}
                 />
               ))}
@@ -847,6 +860,12 @@ export default function App() {
               setFounderProfile(next);
               saveFounderProfile(next);
               showToast('تعارف اپڈیٹ کر دیا گیا۔');
+            }}
+            subscription={subscription}
+            onSaveSubscription={(next) => {
+              setSubscription(next);
+              saveSubscriptionSettings(next);
+              showToast('سبسکرپشن سیٹنگز محفوظ ہو گئیں۔');
             }}
             onDeleteInquiry={(id) => {
               const next = inquiries.filter((x) => x.id !== id);
@@ -945,6 +964,7 @@ export default function App() {
           book={readingBook}
           progress={progressMap[readingBook.id]}
           isAdmin={isAdminView && adminUnlocked}
+          subscription={subscription}
           onClose={() => setReadingBookId(null)}
           onUpdateProgress={handleUpdateProgress}
           onAttachFile={handleAttachFileToBook}

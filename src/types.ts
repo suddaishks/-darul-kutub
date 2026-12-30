@@ -21,6 +21,14 @@ export type BookKind =
 
 export type BookSourceType = 'none' | 'indexeddb' | 'url';
 
+export type AccessTier = 'free' | 'subscription';
+
+export interface SubscriptionSettings {
+  enabled: boolean;
+  monthlyPricePkr: string;
+  contactNote: string;
+}
+
 export interface DarjaInfo {
   id: Exclude<DarjaId, 'mufeed'>;
   numberLabel: string;
@@ -41,6 +49,7 @@ export interface BookItem {
   pages?: number;
   description?: string;
   sourceType: BookSourceType;
+  accessTier?: AccessTier;
   pdfUrl?: string;
   fileName?: string;
   fileSize?: number;
