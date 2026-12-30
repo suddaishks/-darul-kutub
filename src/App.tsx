@@ -871,7 +871,9 @@ export default function App() {
             />
             <div>
               <p className="font-heading-clear text-xl text-[#FAF4E8]">دارالکتب</p>
-              <p className="text-xs text-[#C8A45D]/90">وفاق المدارس العربیہ</p>
+              <p className="text-xs text-[#C8A45D]/90">
+                وفاق المدارس العربیہ · سدیس احمد
+              </p>
             </div>
           </div>
 

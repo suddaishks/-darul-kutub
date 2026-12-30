@@ -11,7 +11,7 @@ const KEYS = {
   BOOKS: 'darulkutub_books_v1',
   PROGRESS: 'darulkutub_progress_v1',
   QURAN_BOOKMARK: 'darulkutub_quran_bookmark_v1',
-  FOUNDER: 'darulkutub_founder_v1',
+  FOUNDER: 'darulkutub_founder_v2',
   INQUIRIES: 'darulkutub_inquiries_v1',
   THEME: 'darulkutub_theme_v1',
   LAST_BOOK_ID: 'darulkutub_last_book_v1',

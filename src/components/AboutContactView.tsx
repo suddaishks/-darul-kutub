@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { Lock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import {
+  Globe,
+  Instagram,
+  Lock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+} from 'lucide-react';
 import { FOUNDER_IMAGE } from '../data/curriculum';
 import type { ContactInquiry, FounderProfile } from '../types';
 
@@ -7,6 +16,17 @@ interface AboutContactViewProps {
   profile: FounderProfile;
   onAddInquiry: (inq: ContactInquiry) => void;
   onOpenAdmin: () => void;
+}
+
+function toWhatsAppHref(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('0')) return `https://wa.me/92${digits.slice(1)}`;
+  return `https://wa.me/${digits}`;
+}
+
+function toInstagramHref(handle: string): string {
+  const cleaned = handle.replace(/^@/, '').trim();
+  return `https://instagram.com/${cleaned}`;
 }
 
 export function AboutContactView({
@@ -42,7 +62,7 @@ export function AboutContactView({
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
       {/* Founder & Darul Kutub Introduction */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[#E3DBD0] dark:border-[#2E2924] min-h-[280px]">
+        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[#C8A45D]/40 min-h-[280px] shadow-md">
           <img
             src={FOUNDER_IMAGE}
             alt="مطالعہ کی میز اور کتب خانہ"
@@ -53,10 +73,10 @@ export function AboutContactView({
 
         <div className="lg:col-span-7 flex flex-col justify-center space-y-5">
           <div>
-            <p className="text-xs text-[#8C6239] dark:text-[#D4B087] font-medium">
-              ہمارے بارے میں · بانی کا تعارف
+            <p className="text-xs text-[#8C6239] dark:text-[#C8A45D] font-medium">
+              ہمارے بارے میں · بانی و ڈویلپر
             </p>
-            <h1 className="font-heading-clear text-3xl sm:text-4xl text-[#1C1917] dark:text-[#F2EDE4] mt-1">
+            <h1 className="font-heading-clear text-3xl sm:text-4xl text-[#1C1917] dark:text-[#FAF4E8] mt-1">
               {profile.name}
             </h1>
             <p className="text-sm text-[#5F574E] dark:text-[#B8AEA2] mt-1">
@@ -64,32 +84,101 @@ export function AboutContactView({
             </p>
           </div>
 
-          <p className="text-base text-[#292524] dark:text-[#E5DDD2] leading-[2.05]">
+          <p className="text-base text-[#292524] dark:text-[#E5DDD2] leading-[2.0]">
             {profile.bio}
           </p>
 
-          <div className="pt-4 border-t border-[#E3DBD0] dark:border-[#2E2924] space-y-1.5">
-            <p className="text-xs font-semibold text-[#8C6239] dark:text-[#D4B087]">
-              ہمارا مقصد
-            </p>
-            <p className="text-sm text-[#5F574E] dark:text-[#B8AEA2] leading-relaxed">
-              {profile.mission}
-            </p>
-          </div>
+          <div className="pt-4 border-t border-[#DFD6C7] dark:border-[#2E2924] grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            {profile.phone && (
+              <a
+                href={toWhatsAppHref(profile.phone)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2.5 p-3 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-white dark:bg-[#1B1815] hover:border-[#C8A45D] transition-colors"
+              >
+                <MessageCircle className="w-4 h-4 text-[#123A25] dark:text-[#86EFAC] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">واٹس ایپ</p>
+                  <p dir="ltr" className="text-right font-medium tabular-nums truncate">
+                    {profile.phone}
+                  </p>
+                </div>
+              </a>
+            )}
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#5F574E] dark:text-[#B8AEA2] pt-2">
-            <span className="inline-flex items-center gap-1.5" dir="ltr">
-              <Mail className="w-4 h-4 text-[#14532D] dark:text-[#86EFAC]" />
-              {profile.email}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Phone className="w-4 h-4 text-[#14532D] dark:text-[#86EFAC]" />
-              {profile.phone}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#14532D] dark:text-[#86EFAC]" />
-              {profile.city}
-            </span>
+            {profile.secondaryPhone && (
+              <a
+                href={`tel:${profile.secondaryPhone.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2.5 p-3 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-white dark:bg-[#1B1815] hover:border-[#C8A45D] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#123A25] dark:text-[#86EFAC] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">دوسرا رابطہ</p>
+                  <p dir="ltr" className="text-right font-medium tabular-nums truncate">
+                    {profile.secondaryPhone}
+                  </p>
+                </div>
+              </a>
+            )}
+
+            {profile.email && (
+              <a
+                href={`mailto:${profile.email}`}
+                className="flex items-center gap-2.5 p-3 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-white dark:bg-[#1B1815] hover:border-[#C8A45D] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#123A25] dark:text-[#86EFAC] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">ای میل</p>
+                  <p dir="ltr" className="text-right font-medium truncate">
+                    {profile.email}
+                  </p>
+                </div>
+              </a>
+            )}
+
+            {profile.city && (
+              <div className="flex items-center gap-2.5 p-3 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-white dark:bg-[#1B1815]">
+                <MapPin className="w-4 h-4 text-[#123A25] dark:text-[#86EFAC] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">شہر</p>
+                  <p className="font-medium truncate">{profile.city}</p>
+                </div>
+              </div>
+            )}
+
+            {profile.instagram && (
+              <a
+                href={toInstagramHref(profile.instagram)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2.5 p-3 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-white dark:bg-[#1B1815] hover:border-[#C8A45D] transition-colors"
+              >
+                <Instagram className="w-4 h-4 text-[#8C6239] dark:text-[#C8A45D] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">انسٹاگرام</p>
+                  <p dir="ltr" className="text-right font-medium truncate">
+                    {profile.instagram}
+                  </p>
+                </div>
+              </a>
+            )}
+
+            {profile.portfolioUrl && (
+              <a
+                href={profile.portfolioUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2.5 p-3 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-white dark:bg-[#1B1815] hover:border-[#C8A45D] transition-colors"
+              >
+                <Globe className="w-4 h-4 text-[#8C6239] dark:text-[#C8A45D] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[#6B6156] dark:text-[#A3998E]">پورٹ فولیو</p>
+                  <p dir="ltr" className="text-right font-medium truncate">
+                    suddais-portfolio
+                  </p>
+                </div>
+              </a>
+            )}
           </div>
         </div>
       </section>

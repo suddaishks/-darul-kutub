@@ -88,6 +88,9 @@ export interface FounderProfile {
   city: string;
   email: string;
   phone: string;
+  secondaryPhone?: string;
+  instagram?: string;
+  portfolioUrl?: string;
   bio: string;
   mission: string;
   updatedAt: number;

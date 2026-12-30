@@ -564,12 +564,15 @@ export const INITIAL_BOOKS: BookItem[] = [
 ];
 
 export const DEFAULT_FOUNDER_PROFILE: FounderProfile = {
-  name: 'سدّیس احمد',
-  role: 'بانی و منتظم — دارالکتب',
+  name: 'سدیس احمد (Suddais Ahmed)',
+  role: 'ڈویلپر و منتظم — دارالکتب',
   madrasa: 'وفاق المدارس العربیہ کے طلبہ کی خدمت کے لیے',
-  city: 'پاکستان',
+  city: 'کراچی، پاکستان',
   email: 'suddaisahmed93@gmail.com',
-  phone: 'واٹس ایپ / فون نمبر یہاں درج کریں',
+  phone: '03182187575',
+  secondaryPhone: '03352748653',
+  instagram: '@suddaishk',
+  portfolioUrl: 'https://suddaishks.github.io/suddais-portfolio/',
   bio: 'میں دینی مدارس کے طلبہ کے لیے علم کی رسائی کو آسان، مفت اور منظم بنانا چاہتا ہوں۔ دارالکتب کا مقصد یہ ہے کہ ہر طالب علم چاہے مدرسے میں ہو، گھر میں ہو یا سفر میں، اسے ابتدائیہ سے لے کر دورہ حدیث تک اپنی درسی کتب، قرآن مجید اور معاون شروحات ایک ہی پُرسکون جگہ پر دستیاب ہوں۔',
   mission: 'علمِ دین کی اشاعت، طلبہ کی آسانی اور صدقہ جاریہ کے جذبے کے تحت مکمل طور پر مفت ڈیجیٹل کتب خانہ۔',
   updatedAt: 0,

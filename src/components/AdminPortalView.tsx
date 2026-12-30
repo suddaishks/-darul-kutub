@@ -494,11 +494,39 @@ export function AdminPortalView({
                 />
               </div>
               <div>
-                <label className="block text-xs mb-1">فون / واٹس ایپ</label>
+                <label className="block text-xs mb-1">واٹس ایپ</label>
                 <input
                   dir="ltr"
                   value={profileDraft.phone}
                   onChange={(e) => setProfileDraft({ ...profileDraft, phone: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm text-left"
+                />
+              </div>
+              <div>
+                <label className="block text-xs mb-1">دوسرا رابطہ نمبر</label>
+                <input
+                  dir="ltr"
+                  value={profileDraft.secondaryPhone || ''}
+                  onChange={(e) => setProfileDraft({ ...profileDraft, secondaryPhone: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm text-left"
+                />
+              </div>
+              <div>
+                <label className="block text-xs mb-1">انسٹاگرام</label>
+                <input
+                  dir="ltr"
+                  value={profileDraft.instagram || ''}
+                  onChange={(e) => setProfileDraft({ ...profileDraft, instagram: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm text-left"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs mb-1">پورٹ فولیو لنک</label>
+                <input
+                  dir="ltr"
+                  type="url"
+                  value={profileDraft.portfolioUrl || ''}
+                  onChange={(e) => setProfileDraft({ ...profileDraft, portfolioUrl: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm text-left"
                 />
               </div>
