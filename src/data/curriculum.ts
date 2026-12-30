@@ -1,12 +1,19 @@
 import type { BookItem, DarjaInfo, FounderProfile } from '../types';
+import heroLibrarySanctuary from '../assets/images/hero_library_sanctuary_1798614014347.jpg';
+import quranRehalBanner from '../assets/images/quran_rehal_banner_1798614015113.jpg';
+import darjaManuscriptDesk from '../assets/images/darja_manuscript_desk_1798614015106.jpg';
+import founderStudyAtmosphere from '../assets/images/founder_study_atmosphere_1798614015095.jpg';
+import darulKutubLogo from '../assets/images/darul_kutub_logo_1798614908458.jpg';
+import heroArchPattern from '../assets/images/hero_arch_pattern_1798614908432.jpg';
+import darjaShelfBanner from '../assets/images/darja_shelf_banner_1798614910541.jpg';
 
-export const HERO_IMAGE = '/src/assets/images/hero_library_sanctuary_1798614014347.jpg';
-export const QURAN_IMAGE = '/src/assets/images/quran_rehal_banner_1798614015113.jpg';
-export const DARJA_IMAGE = '/src/assets/images/darja_manuscript_desk_1798614015106.jpg';
-export const FOUNDER_IMAGE = '/src/assets/images/founder_study_atmosphere_1798614015095.jpg';
-export const LOGO_IMAGE = '/src/assets/images/darul_kutub_logo_1798614908458.jpg';
-export const HERO_ARCH_IMAGE = '/src/assets/images/hero_arch_pattern_1798614908432.jpg';
-export const SHELF_BANNER_IMAGE = '/src/assets/images/darja_shelf_banner_1798614910541.jpg';
+export const HERO_IMAGE = heroLibrarySanctuary;
+export const QURAN_IMAGE = quranRehalBanner;
+export const DARJA_IMAGE = darjaManuscriptDesk;
+export const FOUNDER_IMAGE = founderStudyAtmosphere;
+export const LOGO_IMAGE = darulKutubLogo;
+export const HERO_ARCH_IMAGE = heroArchPattern;
+export const SHELF_BANNER_IMAGE = darjaShelfBanner;
 
 export const DARJAAT: DarjaInfo[] = [
   {
