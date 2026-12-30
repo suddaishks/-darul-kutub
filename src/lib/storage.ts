@@ -193,13 +193,13 @@ export function formatFileSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-const ADMIN_PIN_KEY = 'darulkutub_admin_pin_v1';
+const ADMIN_PIN_KEY = 'darulkutub_admin_pass_v2';
 
 export function loadAdminPin(): string {
   try {
-    return localStorage.getItem(ADMIN_PIN_KEY) || '1234';
+    return localStorage.getItem(ADMIN_PIN_KEY) || 'Suddais@143';
   } catch {
-    return '1234';
+    return 'Suddais@143';
   }
 }
 

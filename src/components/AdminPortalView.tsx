@@ -108,27 +108,27 @@ export function AdminPortalView({
               انتظامی پورٹل
             </h1>
             <p className="text-sm text-[#5F574E] dark:text-[#B8AEA2] leading-relaxed">
-              کتابیں اپلوڈ کرنے، لنکس جوڑنے اور تعارف تبدیل کرنے کے لیے اپنا پن کوڈ درج کریں۔
+              کتابیں اپلوڈ کرنے، لنکس جوڑنے اور تعارف تبدیل کرنے کے لیے اپنا پاس ورڈ درج کریں۔
             </p>
           </div>
 
           <form onSubmit={handlePinSubmit} className="space-y-4">
             <input
               type="password"
-              inputMode="numeric"
               dir="ltr"
               autoFocus
+              autoComplete="current-password"
               value={pinInput}
               onChange={(e) => {
                 setPinInput(e.target.value);
                 setPinError(false);
               }}
-              placeholder="••••"
-              className="w-full text-center tracking-[0.4em] text-lg py-3 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-[#FBF9F5] dark:bg-[#141210] focus:outline-none focus:ring-2 focus:ring-[#14532D]/30"
+              placeholder="••••••••"
+              className="w-full text-center text-base py-3 px-4 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-[#FBF9F5] dark:bg-[#141210] focus:outline-none focus:ring-2 focus:ring-[#14532D]/30"
             />
             {pinError && (
               <p className="text-xs text-red-700 dark:text-red-400">
-                پن کوڈ درست نہیں ہے۔ براہ کرم دوبارہ کوشش کریں۔
+                پاس ورڈ درست نہیں ہے۔ براہ کرم دوبارہ کوشش کریں۔
               </p>
             )}
             <button
@@ -138,10 +138,6 @@ export function AdminPortalView({
               پورٹل کھولیں
             </button>
           </form>
-
-          <p className="text-xs text-[#5F574E] dark:text-[#A3998E]">
-            ابتدائی پن کوڈ: <span dir="ltr" className="tabular-nums font-semibold">1234</span> (اندر سیٹنگز سے تبدیل کر سکتے ہیں)
-          </p>
 
           <button
             onClick={onExitToPublic}
@@ -546,27 +542,27 @@ export function AdminPortalView({
               }}
               className="rounded-2xl border border-[#E3DBD0] dark:border-[#2E2924] bg-white dark:bg-[#1C1916] p-6 space-y-3"
             >
-              <h2 className="font-heading-clear text-lg">پورٹل پن کوڈ تبدیل کریں</h2>
+              <h2 className="font-heading-clear text-lg">پورٹل پاس ورڈ تبدیل کریں</h2>
               <input
                 type="password"
-                inputMode="numeric"
                 dir="ltr"
+                autoComplete="new-password"
                 minLength={4}
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
-                placeholder="نیا کم از کم 4 ہندسوں کا پن"
+                placeholder="نیا پاس ورڈ درج کریں"
                 className="w-full px-3 py-2 rounded-lg border border-[#E3DBD0] dark:border-[#2E2924] bg-transparent text-sm text-left"
               />
               {pinSaved && (
                 <p className="text-xs text-[#14532D] dark:text-[#86EFAC]">
-                  نیا پن کوڈ محفوظ ہو گیا۔
+                  نیا پاس ورڈ محفوظ ہو گیا۔
                 </p>
               )}
               <button
                 type="submit"
                 className="px-4 py-2 rounded-lg border border-[#14532D] text-[#14532D] dark:text-[#86EFAC] text-xs font-medium hover:bg-[#14532D]/5"
               >
-                پن تبدیل کریں
+                پاس ورڈ تبدیل کریں
               </button>
             </form>
 
